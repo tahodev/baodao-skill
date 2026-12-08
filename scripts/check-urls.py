@@ -15,18 +15,20 @@ WARN_HOSTS={'you-bike.com.tw', 'data.moa.gov.tw', 'invoice.etax.nat.gov.tw', 'in
 OPENAPI_HOSTS={'opendata.cwa.gov.tw'}
 # 文件裡的 URL 模式（帶 <期別> 等占位說明、或參數空著的前綴）不是可抓取的端點,跳過。
 SKIP_URLS={
+ 'https://data.moenv.gov.tw/api/v2/{DataID}?format=...&offset=...&limit=...&api_key=',  # MOENV 文件中的 API 格式範本,不是可呼叫端點
  'https://www.etax.nat.gov.tw/etw-main/ETW183W2_',  # URL 規則前綴,實際網址帶期別（JS 頁面）
  'https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx?AlertType=',  # 類型代碼空參數的說明用前綴
 }
 url_re=re.compile(r'https?://[^ )"`\'。，、；：（）<>]+')
+def should_skip_url(url):
+    return 'schemas.openxmlformats.org' in url or url in SKIP_URLS
 # 本倉庫實際用到的模板變數（台灣技能）：CWA 授權碼與 MOENV API 金鑰
 placeholders={'CWA_API_KEY':'INVALID_CI_KEY','MOENV_API_KEY':'INVALID_CI_KEY'}
 items={}
 for path in root.glob('*/SKILL.md'):
     for raw in url_re.findall(path.read_text(encoding='utf-8')):
         url=raw.rstrip('.,;。,)}')
-        if 'schemas.openxmlformats.org' in url: continue
-        if url in SKIP_URLS: continue
+        if should_skip_url(url): continue
         items.setdefault(url,set()).add(str(path.relative_to(root)))
 
 def materialize(url):
