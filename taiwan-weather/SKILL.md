@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-weather
 
-> 實測日：2026-09-09（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-09（最近一次端對端實測；數值基準日各自標於內文）
 
 用 Open-Meteo 的免費 API 查台灣各地天氣。免 API 金鑰、免登入，`curl` 即可。
 
@@ -25,7 +25,7 @@ metadata:
 
 ### 1. 全台 22 縣市座標
 
-2026-09-09 以 Open-Meteo 地理編碼 API 逐一確認（注意：該 API **只認英文/拼音地名**，中文地名查不到；下表座標是用英文名稱查得）：
+2026-12-09 以 Open-Meteo 地理編碼 API 確認台北市（英文 Taipei、country_code TW）（注意：該 API **只認英文/拼音地名**，中文地名查不到；下表座標是用英文名稱查得）：
 
 | 縣市 | 緯度 | 經度 |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ curl -sm 30 'https://api.open-meteo.com/v1/forecast?latitude=25.053&longitude=12
 curl -sm 30 'https://api.open-meteo.com/v1/forecast?latitude=25.053&longitude=121.526&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=Asia%2FTaipei'
 ```
 
-2026-09-09 實測：HTTP 200,`current` 回傳溫度、濕度、降水量、天氣代碼，時間為 Asia/Taipei 當地時間。回報時附上回傳的 `time` 欄位。
+2026-12-09 實測：目前天氣與 3 日預報端點均回 HTTP 200、有效 JSON；`current` 含時間、溫度、濕度、降水、天氣代碼與風速，`daily` 含 3 天資料，timezone 為 Asia/Taipei。回報時附上回傳的 `time` 欄位。
 
 ### 3. 天氣代碼（WMO）對照
 
@@ -106,7 +106,7 @@ Open-Meteo 本身沒有警報資料。台灣的颱風、地震、海嘯等災害
 curl -sm 30 'https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx?AlertType=5' -o /tmp/typhoon.xml
 ```
 
-URL 形式為 `https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx?AlertType=<類型代碼>`。類型代碼（2026-09-09 逐一實測）:
+URL 形式為 `https://alerts.ncdr.nat.gov.tw/RssAtomFeed.ashx?AlertType=<類型代碼>`。類型代碼（2026-12-09 逐一實測）:
 
 | 代碼 | 類型 |
 | --- | --- |
