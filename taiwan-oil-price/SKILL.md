@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-oil-price
 
-> 實測日：2026-09-21（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-29（最近一次端對端實測；數值基準日各自標於內文）
 
 用台灣中油（CPC）官方 open data 查 92/95/98 無鉛汽油與超級柴油的每週牌價；歷史週次用官網歷史油價頁。不需要 API 金鑰或登入。
 
@@ -25,7 +25,7 @@ metadata:
 curl -sm 30 'https://vipmbr.cpc.com.tw/opendata/sixtypeoillistprice' -o /tmp/oil.json
 ```
 
-2026-09-20 實測：HTTP 200、約 17.5KB、51 列 JSON 陣列，不需瀏覽器 UA、免金鑰。這是中油刊登在 data.gov.tw（資料集 166537「台灣中油公司各項油品牌價」）的官方結構化資料。欄位：`型別名稱`、`產品名稱`、`參考牌價_金額`、`計價單位`、`牌價生效日期`（民國 yyyMMdd）等。
+2026-12-29 實測：HTTP 200、17,908 bytes、52 列 JSON 陣列，不需瀏覽器 UA、免金鑰；目前 92/95/98 無鉛汽油為 31.2/32.7/34.7 元/公升、超級柴油 29.9 元/公升，牌價生效日期 1151228。這是中油刊登在 data.gov.tw（資料集 166537「台灣中油公司各項油品牌價」）的官方結構化資料。欄位：`型別名稱`、`產品名稱`、`參考牌價_金額`、`計價單位`、`牌價生效日期`（民國 yyyMMdd）等。
 
 ```bash
 jq -r '.[] | select(.型別名稱=="汽柴油零售") | "\(.產品名稱) \(.參考牌價_金額) \(.牌價生效日期)"' /tmp/oil.json
@@ -41,7 +41,7 @@ metadata:
 
 # taiwan-oil-price
 
-> 實測日：2026-09-21（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-29（最近一次端對端實測；數值基準日各自標於內文）
 
 用台灣中油（CPC）官方 open data 查 92/95/98 無鉛汽油與超級柴油的每週牌價；歷史週次用官網歷史油價頁。不需要 API 金鑰或登入。
 
@@ -57,7 +57,7 @@ metadata:
 curl -sm 30 'https://vipmbr.cpc.com.tw/opendata/sixtypeoillistprice' -o /tmp/oil.json
 ```
 
-2026-09-20 實測：HTTP 200、約 17.5KB、51 列 JSON 陣列，不需瀏覽器 UA、免金鑰。這是中油刊登在 data.gov.tw（資料集 166537「台灣中油公司各項油品牌價」）的官方結構化資料。欄位：`型別名稱`、`產品名稱`、`參考牌價_金額`、`計價單位`、`牌價生效日期`（民國 yyyMMdd）等。
+2026-12-29 實測：HTTP 200、17,908 bytes、52 列 JSON 陣列，不需瀏覽器 UA、免金鑰；目前 92/95/98 無鉛汽油為 31.2/32.7/34.7 元/公升、超級柴油 29.9 元/公升，牌價生效日期 1151228。這是中油刊登在 data.gov.tw（資料集 166537「台灣中油公司各項油品牌價」）的官方結構化資料。欄位：`型別名稱`、`產品名稱`、`參考牌價_金額`、`計價單位`、`牌價生效日期`（民國 yyyMMdd）等。
 
 ```bash
 jq -r '.[] | select(.型別名稱=="汽柴油零售") | "\(.產品名稱) \(.參考牌價_金額) \(.牌價生效日期)"' /tmp/oil.json
@@ -101,4 +101,4 @@ for r in rows:
 
 ## English summary
 
-Taiwan CPC fuel prices, keyless. Primary path: official open-data JSON `https://vipmbr.cpc.com.tw/opendata/sixtypeoillistprice` (registered on data.gov.tw dataset 166537) - a 51-row array covering retail gasoline/diesel plus fuel oil, gas and LPG; filter `型別名稱=="汽柴油零售"` for 92/95/98 unleaded and premium diesel (元/公升). Verified 2026-09-20: HTTP 200, no UA needed; 92=31.2, 95=32.7, 98=34.7, diesel=29.9. CPC announces next week's prices Sunday noon, effective Monday 00:00, so from Sunday afternoon the JSON's `牌價生效日期` (ROC yyyMMdd, +1911) is next week - announced prices are final, report them with the effective date. History: parse the table rows at `https://vipmbr.cpc.com.tw/mbwebs/showhistoryprice_oil.aspx` with a browser UA. First five columns are date, 92, 95, 98 and premium diesel; select rows with a date and values, ignoring rows where these cells are empty. Verified 2026-12-09, HTTP 200, and 2026-11-30 gasoline/diesel prices match the open-data feed. If the JSON fails, fall back to the history page; never invent numbers.
+Taiwan CPC fuel prices, keyless. Primary path: official open-data JSON `https://vipmbr.cpc.com.tw/opendata/sixtypeoillistprice` (registered on data.gov.tw dataset 166537) - a 52-row array at the 2026-12-29 re-check, covering retail gasoline/diesel plus fuel oil, gas and LPG; filter `型別名稱=="汽柴油零售"` for 92/95/98 unleaded and premium diesel (元/公升). Verified 2026-12-29: HTTP 200, no UA needed; 92=31.2, 95=32.7, 98=34.7 and diesel=29.9 TWD/L, effective 1151228. CPC announces next week's prices Sunday noon, effective Monday 00:00, so from Sunday afternoon the JSON's `牌價生效日期` (ROC yyyMMdd, +1911) is next week - announced prices are final, report them with the effective date. History: parse the table rows at `https://vipmbr.cpc.com.tw/mbwebs/showhistoryprice_oil.aspx` with a browser UA. First five columns are date, 92, 95, 98 and premium diesel; select rows with a date and values, ignoring rows where these cells are empty. Verified 2026-12-09, HTTP 200, and 2026-11-30 gasoline/diesel prices match the open-data feed. If the JSON fails, fall back to the history page; never invent numbers.
