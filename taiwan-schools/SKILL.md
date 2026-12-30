@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-schools
 
-> 實測日：2026-09-19（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-30（教育部官方校別檔重新下載與核對）
 
 抓教育部統計處的校別資料開放檔，查國小、國中的學校名錄與班級/學生數。不需要 API 金鑰或登入。
 
@@ -28,10 +28,11 @@ curl -sm 30 -A 'Mozilla/5.0' -o /tmp/basej.csv 'https://stats.moe.gov.tw/files/o
 curl -sm 30 -A 'Mozilla/5.0' -o /tmp/basec114.csv 'https://stats.moe.gov.tw/files/detail/114/114_basec.csv'
 ```
 
-2026-09-19 實測：
+2026-12-30 重新實測：
 
-- `basej.csv`（國民中學校別資料，data.gov.tw 資料集 6239）：HTTP 200、約 942KB、UTF-8 BOM、10,594 列，學年度 104-114 多年併存。欄位：學年度、縣市代碼、縣市名稱、學校代碼、學校名稱、班級數 7/8/9 年級、學生數各年級男女、畢業生數、專任教師數、職員數。
-- `114_basec.csv`（國民小學校別資料，資料集 6240，103-114 每年一檔）：HTTP 200、約 297KB、2,663 校，欄位多一個「鄉鎮市區」。欄位順序（0 起）：0 學年度、1 縣市代碼、2 縣市名稱、3 鄉鎮市區、4 學校代碼、5 學校名稱、**6-11 = 1-6 年級班級數、12-23 = 1-6 年級男女學生數**（每年級男、女各一欄）、24-25 上學年畢業生、26-29 專任教師與職員。
+- `basej.csv`（國民中學校別資料，data.gov.tw 資料集 6239）：HTTP 200、964,691 bytes、UTF-8 BOM、10,594 列，學年度 104-114 多年併存；114 學年度有 972 校。欄位：學年度、縣市代碼、縣市名稱、學校代碼、學校名稱、班級數 7/8/9 年級、學生數各年級男女、畢業生數、專任教師數、職員數。
+- `114_basec.csv`（國民小學校別資料，資料集 6240，103-114 每年一檔）：HTTP 200、303,694 bytes、UTF-8 BOM、2,663 校，資料年為 114 學年度。欄位含「鄉鎮市區」；欄位順序（0 起）：0 學年度、1 縣市代碼、2 縣市名稱、3 鄉鎮市區、4 學校代碼、5 學校名稱、6-11 = 1-6 年級班級數、12-23 = 1-6 年級男女學生數，24-25 上學年畢業生、26-29 專任教師與職員。
+- 截至重新實測時，教育部《國民中小學校概況統計（114學年度）》仍是官網可見的學校概況版本（115年4月編印）；依同一檔案命名規則探測的 `115/115_basec.csv` 回 404，沒有改用未驗證年度。
 
 實測範例：114 學年度私立淡江高中附設國小部（新北市淡水區，代碼 011301）1-6 年級各 2-3 班；國中檔有新北市立學校 114 學年度列。
 
@@ -63,4 +64,4 @@ for r in rows[1:]:
 
 ## English summary
 
-Taiwan school directory & enrollment (MOE statistics), keyless. Junior high: `https://stats.moe.gov.tw/files/opendata/basej.csv` (one file, school years 104-114, 10,594 rows). Elementary: per-year files `https://stats.moe.gov.tw/files/detail/114/114_basec.csv` (school year 114 = Aug 2025-Jul 2026, 2,663 schools; files exist for 103-114, CSV and JSON). UTF-8 BOM. Columns (0-based, elementary file): 0 school year, 1 county code, 2 county name, 3 district, 4 school code, 5 school name, 6-11 class counts for grades 1-6, 12-23 student counts by grade and gender (male/female pair per grade), 24-25 last-year graduates, 26-29 teachers/staff. Verified 2026-09-19. School-year vs calendar-year conversion required in answers; high schools/universities use different files not covered here.
+Taiwan school directory & enrollment (MOE statistics), keyless. Rechecked 2026-12-30: junior-high `basej.csv` is 964,691 bytes with 10,594 rows across school years 104-114 (972 rows in SY114); elementary `114_basec.csv` is 303,694 bytes with 2,663 schools in SY114. Both are UTF-8 BOM. The MOE 115th-edition report is for SY114 (printed April 2026); the expected SY115 elementary CSV path returned 404, so the skill stays on the verified SY114 file. Keep school-year vs calendar-year distinct; high schools/universities are outside these files.
