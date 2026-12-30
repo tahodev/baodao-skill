@@ -54,13 +54,15 @@ for block in python_blocks(ROOT / 'taiwan-lunar-cal' / 'SKILL.md')[:2]:
     exec(block, ns)
 check('LUNAR_INFO length', len(ns['LUNAR_INFO']), 201)
 to_lunar = ns['to_lunar']
-# Anchors documented in SKILL.md (verified 2026-09-19 vs CWA tables)
+# Anchors documented in SKILL.md (verified against CWA; 2027 anchor added 2026-12-30)
+check('2027-02-06 春節', to_lunar(datetime.date(2027, 2, 6)), (2027, 1, 1, False))
 check('2026-02-17 春節', to_lunar(datetime.date(2026, 2, 17)), (2026, 1, 1, False))
 check('2026-09-25 中秋', to_lunar(datetime.date(2026, 9, 25)), (2026, 8, 15, False))
 check('2025-10-06 中秋', to_lunar(datetime.date(2025, 10, 6)), (2025, 8, 15, False))
 check('2025-07-25 閏六月初一', to_lunar(datetime.date(2025, 7, 25)), (2025, 6, 1, True))
 check('2026-02-16 除夕(小月廿九)', to_lunar(datetime.date(2026, 2, 16)), (2025, 12, 29, False))
 std = ns['solar_term_date']
+check('2027 春分', std(2027, '春分'), datetime.date(2027, 3, 21))
 check('2026 清明', std(2026, '清明'), datetime.date(2026, 4, 5))
 check('2026 冬至', std(2026, '冬至'), datetime.date(2026, 12, 22))
 check('2026 秋分', std(2026, '秋分'), datetime.date(2026, 9, 23))
