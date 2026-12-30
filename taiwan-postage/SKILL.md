@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-postage
 
-> 實測日：2026-09-19（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-30（官方頁面與代表性資費重新核對）
 
 抓中華郵政官網的資費表頁面，回答「寄這個要多少錢」。不需要 API 金鑰或登入。
 
@@ -19,7 +19,7 @@ metadata:
 2. 抓頁面解析表格，依重量級距與種類（普通/限時/掛號）取資費
 3. 回報時註明級距與種類；郵資會調整，回答以抓到的頁面為準
 
-### 頁面清單（2026-09-19 實測可達）
+### 頁面清單（2026-12-30 重新檢視，5 頁均可讀）
 
 | 內容 | URL |
 |---|---|
@@ -35,16 +35,19 @@ metadata:
 curl -sm 30 -A 'Mozilla/5.0' 'https://www.post.gov.tw/post/internet/Postal/index.jsp?ID=2020106' -o /tmp/post.html
 ```
 
-2026-09-19 實測：HTTP 200、約 224KB、UTF-8，含 6 張表：信函/印刷物分重量級距表（普通 8/16/24/40/72/112/160 元，掛號 +20 元起）、小包表（每 100 公克一級）、明信片每件 5 元（限時 12 元）、郵簡每件 6 元、特種資費表（掛號費 20 元、限時費 7 元、存證信函首頁 50 元…）、便利袋/箱售價與資費（1 號袋 36 元…）。
+2026-12-30 重新檢視官方資費頁：簡明國內函件頁標示最後檢視/更新 112/03/22（普通信函資費自 108/11/01 實施）；包裹頁 115/06/25；國內快捷頁 115/07/02；國際函件頁 114/06/27。國內函件與小包表的代表性數字仍與 9 月樣本一致；其餘頁面的當前代表值列在下方。
 
 ### 2. 解析建議
 
 表格結構是巢狀 `<td>`，直接 HTML 解析較穩：去標籤後依「種類 | 計費標準 | 各級距金額」對齊。常見問答可直接記重點：
 
-- 國內普通信函不逾 20 公克：**8 元**（2026-09-19 實測頁面）
-- 明信片：每件 5 元；郵簡：每件 6 元
+- 國內普通信函不逾 20 公克：**8 元**；普通掛號合計 **28 元**（2026-12-30 重核）
+- 明信片：每件 5 元、限時 12 元；郵簡每件 6 元（2026-12-30 重核）
 - 掛號另加掛號費 20 元；限時另加 7 元
 - 逾 2 公斤每續重 1 公斤加收 48 元（信函類）
+- 國內包裹（115/06/25 表）：窗口交寄、不逾 5 公斤，同縣市 70 元、跨縣市 80 元、寄外島 100 元。
+- 國內快捷（115/07/02 表）：不逾 250 公克，同縣市 80 元、跨縣市 120 元、寄外島 140 元。
+- 國際航空信函（114/06/27 表）：亞洲/大洋洲不逾 10 公克 13 元，美國/加拿大不逾 10 公克 15 元。
 
 ### 3. 回報範式
 
@@ -60,4 +63,4 @@ curl -sm 30 -A 'Mozilla/5.0' 'https://www.post.gov.tw/post/internet/Postal/index
 
 ## English summary
 
-Taiwan Chunghwa Post postage lookup, keyless. Key page: simplified domestic letter rates at `https://www.post.gov.tw/post/internet/Postal/index.jsp?ID=2020106` (UTF-8, 6 tables: letters by weight tier, small packets, postcards 5 TWD, letter sheets 6 TWD, surcharges - registration +20, timed +7, convenience box prices). Verified 2026-09-19 (domestic letter <=20g ordinary = 8 TWD; registered adds 20 TWD). Related pages for parcels/express/international listed in the skill. Always answer from the fetched page with query date - rates change; never recite remembered postage.
+Taiwan Chunghwa Post postage lookup, keyless. Rechecked the five official pages on 2026-12-30. The simplified domestic-letter page still lists ordinary mail up to 20g at NT$8, postcard NT$5, letter sheet NT$6, registration +NT$20 and timed delivery +NT$7; its page date is 112/03/22. The current parcel and domestic-express pages show update dates 115/06/25 and 115/07/02; representative up-to-5kg local parcel rates are NT$70/80/100 (same county/cross-county/island), and up-to-250g express rates NT$80/120/140. International letters page date is 114/06/27 (Asia/Oceania up to 10g NT$13; US/Canada NT$15). Always answer from the fetched page with query date - rates change; never recite remembered postage.
