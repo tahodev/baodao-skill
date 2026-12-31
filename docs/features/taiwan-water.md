@@ -2,10 +2,11 @@
 
 台灣自來水公司停水/降壓公告。免金鑰。
 
-- JSON：https://web.water.gov.tw/wateroffapi/openData/export/json（2026-09-19 實測 200，當下 `[]` 無案件）
-- CSV：https://web.water.gov.tw/wateroffapi/openData/export/csv-utf8（欄位：案件編號、區處、電話、起訖時間、類型、戶數、縣市、行政區、地區、原因…）
-- **空清單 = 全國無停水公告**，不是錯誤
-- 僅台水轄區；台北市屬北水處不在內；爆管突發可能來不及上公告 → 1910
+- JSON：https://web.water.gov.tw/wateroffapi/openData/export/json
+- CSV：<https://web.water.gov.tw/wateroffapi/openData/export/csv-utf8>（19 欄）
+- 2026-12-30 約 20:06 台灣時間即時取樣：JSON 6 筆、CSV 7 筆；官方資料於兩次取得間變動，數量是瞬時快照，不可當成穩定基準。查詢時以當下即時結果為準，註明時間。
+- 空清單 = 該端點取得時沒有公告，不是錯誤。
+- 僅台水轄區；台北市屬北水處不在內；爆管突發可能來不及上公告 → 1910。
 
 完整步驟請看 [SKILL.md](../../taiwan-water/SKILL.md)。
 

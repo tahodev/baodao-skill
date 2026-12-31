@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-lunar-cal
 
-> 實測日：2026-09-25（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-30（氣象署官方日曆 2027 年錨點重新對照；其他基準日各自標於內文）
 
 純本地計算：國曆轉農曆（1900-2100，含閏月）、二十四節氣日期與交節時刻（太陽視黃經天文計算）、生肖。零網路。
 
@@ -72,6 +72,8 @@ def zodiac(lunar_year): return ZODIAC[(lunar_year - 1900) % 12]
 ```
 
 2026-09-19 實測驗證（9 個錨點全過）：2026-02-17 = 丙午年正月初一（115 春節）、2026-09-25 = 八月十五（115 中秋）、2025-10-06 = 乙巳年八月十五（114 中秋，該年有閏六月）、2025-07-25 = 閏六月初一、2026-02-16 = 114 年十二月廿九（除夕，該月小月）。
+
+2026-12-30 對照中央氣象署 2027 日曆新增錨點：2027-02-06 = 農曆 2027 年正月初一；本地節氣程式算 2027 春分為台灣時間 2027-03-21 04:24，官方日曆列 04:25（相差 1 分）。
 
 ## 節氣日期與交節時刻
 
@@ -160,4 +162,4 @@ python3 /tmp/lunar.py
 
 ## English summary
 
-ROC lunar calendar and solar terms, pure local computation (zero network). Lunar conversion uses the public 1900-2100 packed table (12 big/small months + leap month bits per year); implementation included, verified 2026-09-19 against 9 anchors (2026 Lunar New Year 2026-02-17, Mid-Autumn 2026-09-25, the 2025 leap-6th-month, New Year's Eve 2026-02-16 = 12/29 small month). Solar terms are computed astronomically: apparent solar longitude (Meeus low-precision with nutation/aberration correction, ~0.01 degree), one term per 15 degrees, the crossing instant bisected to the minute and reported in UTC+8. Verified 2026-09-19 against the CWA official calendar tables (2023-2027, 120 terms): all dates match, crossing times within 13 minutes. Do NOT use the circulating "universal formula" int(Y*0.2422+C)-int((Y-1)//4): measured against CWA announcements it misses 21 of 24 terms in 2024 (systematic leap-year bias) and 1-3 terms in each of 2023/2025/2026/2027. Caveats: when a crossing falls within ~15 minutes of midnight the date can shift by one day - cross-check the CWA calendar for ceremonial or legal use; zodiac follows the lunar year, not Jan 1.
+ROC lunar calendar and solar terms, pure local computation (zero network). Lunar conversion uses the public 1900-2100 packed table (12 big/small months + leap month bits per year); implementation included, checked against anchors including 2027 Lunar New Year 2027-02-06 = lunar 1/1 (CWA 2027 calendar, rechecked 2026-12-30), 2026 Lunar New Year 2026-02-17, 2026 Mid-Autumn 2026-09-25, 2025 leap sixth month, and New Year's Eve 2026-02-16 = 12/29 small month. Solar terms are computed astronomically: apparent solar longitude (Meeus low-precision with nutation/aberration correction, ~0.01 degree), one term per 15 degrees, the crossing instant bisected to the minute and reported in UTC+8. Verified against CWA official calendar tables (2023-2027, 120 term dates match; 2027 Spring Equinox 04:24 vs official 04:25). Do NOT use the circulating "universal formula" int(Y*0.2422+C)-int((Y-1)//4): measured against CWA announcements it misses 21 of 24 terms in 2024 (systematic leap-year bias) and 1-3 terms in each of 2023/2025/2026/2027. Caveats: when a crossing falls within ~15 minutes of midnight the date can shift by one day - cross-check the CWA calendar for ceremonial or legal use; zodiac follows the lunar year, not Jan 1.

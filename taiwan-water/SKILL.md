@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-water
 
-> 實測日：2026-09-19（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-30（台水 JSON/CSV 官方即時端點重新取樣；數量為瞬時快照）
 
 抓台灣自來水公司的停水資訊開放資料，查目前與即將發生的停水/降壓案件。不需要 API 金鑰或登入。
 
@@ -28,7 +28,7 @@ curl -sm 20 -A 'Mozilla/5.0' 'https://web.water.gov.tw/wateroffapi/openData/expo
 curl -sm 20 -A 'Mozilla/5.0' 'https://web.water.gov.tw/wateroffapi/openData/export/csv-utf8' -o /tmp/water.csv
 ```
 
-2026-09-19 實測：JSON HTTP 200（當下無案件，回 `[]`）；CSV HTTP 200，標頭欄位：案件編號、區處、廠所、連絡電話、案件日期時間、恢復日期時間、屬性、定時案件、停水類型、案件時長（小時）、停水戶數、影響縣市、影響行政區、停水地區、停水原因、降壓戶數、降壓地區、降壓原因、影響戶數。
+2026-12-30 約 20:06 台灣時間取樣：JSON HTTP 200，6 筆案件；CSV HTTP 200，7 筆資料列（19 欄）。案件在更新中，這是瞬時數量，JSON 與 CSV 擷取時點相差約數秒，新加入案件只出現在 CSV；不要把筆數當成穩定基準或互相比較，回答使用者時要重新即時取端點並附查詢時間。欄位：案件編號、區處、廠所/場所、連絡電話、案件日期時間、恢復日期時間、類型、定時案件、停水類型、時長、戶數、縣市、行政區、地區、原因等。
 
 ### 2. 解讀重點
 
@@ -52,4 +52,4 @@ curl -sm 20 -A 'Mozilla/5.0' 'https://web.water.gov.tw/wateroffapi/openData/expo
 
 ## English summary
 
-Taiwan Water Corporation outage notices, keyless. JSON: `https://web.water.gov.tw/wateroffapi/openData/export/json`, CSV: `.../export/csv-utf8`. An empty array means NO current outages - a valid, common answer, not an error. Schema: case id, district office, contact phone, start/estimated-restore times, type (outage vs pressure reduction), households affected, county/district/area, cause. Verified 2026-09-19 (both endpoints 200; JSON was `[]`). Coverage: Taiwan Water Corp only - Taipei City is served by Taipei Water Department (different system); sudden pipe bursts may not appear - suggest the 1910 hotline when the user has no water but no listed case.
+Taiwan Water Corporation outage notices, keyless. JSON: `https://web.water.gov.tw/wateroffapi/openData/export/json`, CSV: `https://web.water.gov.tw/wateroffapi/openData/export/csv-utf8`. An empty array means no notices at that exact fetch time, not an error. Rechecked both endpoints on 2026-12-30 around 20:06 Taiwan time: JSON HTTP 200 with 6 records; CSV HTTP 200 with 7 rows (19 columns). The feed changed during the several-second gap between reads, so this count is only a volatile snapshot and the two export counts need not match. Always fetch live and include the query time; never rely on a prior count. Coverage: Taiwan Water Corp only - Taipei City is served by Taipei Water Department (different system); sudden pipe bursts may not appear - suggest the 1910 hotline when the user has no water but no listed case.

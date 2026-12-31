@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-museum
 
-> 實測日：2026-09-19（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-29（最近一次端對端實測；數值基準日各自標於內文）
 
 抓文化部文化地圖的博物館類開放資料（emap typeId=H），查全台博物館的基本資料。不需要 API 金鑰或登入。
 
@@ -25,7 +25,7 @@ metadata:
 curl -sm 30 -A 'Mozilla/5.0' 'https://cloud.culture.tw/frontsite/trans/emapOpenDataAction.do?method=exportEmapJson&typeId=H' -o /tmp/museum.json
 ```
 
-2026-09-19 實測：HTTP 200、約 125KB、JSON 陣列 144 館。欄位：name、type（分類）、address、longitude/latitude（WGS84 經緯度，字串）、ticketPrice（票價說明文字）、phone、email、facebook、website、srcWebsite、name_eng、intro、cityName、version、hitRate。
+2026-12-29 實測：HTTP 200、127,549 bytes、JSON 陣列 144 館。欄位：name、type（分類）、address、longitude/latitude（WGS84 經緯度，字串）、ticketPrice（票價說明文字）、phone、email、facebook、website、srcWebsite、name_eng、intro、cityName、version、hitRate。
 
 分類分佈（實測）：歷史與人文 60、藝術與工藝 36、綜合與其他 24、自然與科學 24。
 
@@ -44,17 +44,17 @@ for m in d:
 
 ### 3. 回報範式
 
-「故宮在士林至善路二段 221 號，普通票 350 元；這是文化部 2026-09 名錄資料。」特展、開館日（週一休館等）名錄沒有，引導各館官網（website 欄位）。
+「故宮在士林至善路二段 221 號，普通票 350 元；這是 2026-12-29 查到的文化部名錄資料。」特展、開館日（週一休館等）名錄沒有，引導各館官網（website 欄位）。
 
 ## 錯誤與失敗時的處理
 
 - **名錄非即時**：休館日、特展、整修閉館查不到；website/srcWebsite 欄位給用戶官方連結。
 - **票價是自由文字**：格式不統一（含優惠條件全文），逐字引用，不要自行歸納成單一數字後失真。
-- **部分欄位空白或缺鍵**：representImage、intro 常為空；website 欄位只有 102/144 館有值（2026-09-19 實測，部分條目整個鍵都沒有，用 .get() 取）；hitRate/version 是內部欄位忽略即可。
+- **部分欄位空白或缺鍵**：representImage、intro 常為空；website 欄只有 102/144 館有值（2026-12-29 實測），缺欄的條目用 `.get()` 取；hitRate/version 是內部欄位忽略即可。
 - **經緯度是字串**：算距離前轉 float；缺值時改用地址。
 - **144 館不含所有展場**：文化部的「博物館」類不含一般文創園區、藝廊；用戶找其他場館時說明範圍。
 - **curl 失敗**：帶瀏覽器 UA 重試；持續失敗回報資料源異常。
 
 ## English summary
 
-Taiwan museum directory (Ministry of Culture emap), keyless. `curl 'https://cloud.culture.tw/frontsite/trans/emapOpenDataAction.do?method=exportEmapJson&typeId=H'` returns a JSON array of 144 museums with name, category (歷史與人文/藝術與工藝/綜合與其他/自然與科學), address, WGS84 lat/lng (as strings), free-text ticket prices, phone, and official website links. Verified 2026-09-19 (e.g. National Palace Museum, Shilin District, general admission 350 TWD). Directory only - no live opening status or special exhibitions; quote the ticketPrice field verbatim rather than compressing it; refer users to each venue's website for hours.
+Taiwan museum directory (Ministry of Culture emap), keyless. `curl 'https://cloud.culture.tw/frontsite/trans/emapOpenDataAction.do?method=exportEmapJson&typeId=H'` returns a JSON array of 144 museums with name, category (歷史與人文/藝術與工藝/綜合與其他/自然與科學), address, WGS84 lat/lng (as strings), free-text ticket prices, phone, and official website links. Verified 2026-12-29 (e.g. National Palace Museum, Shilin District, general admission 350 TWD). Directory only - no live opening status or special exhibitions; quote the ticketPrice field verbatim rather than compressing it; refer users to each venue's website for hours.

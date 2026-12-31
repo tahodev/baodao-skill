@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-library
 
-> 實測日：2026-09-19（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-30（端對端重新驗證；官方資料檔目前標示年度更新）
 
 下載國家圖書館的「圖書館名錄」CSV，查全台各類圖書館的名稱、縣市、地址。不需要 API 金鑰或登入。
 
@@ -25,11 +25,11 @@ metadata:
 curl -sm 30 -A 'Mozilla/5.0' -o /tmp/lib.csv 'https://www.ncl.edu.tw/OpenDataFile/0Q112417873324994331/4cbfc49a-1127-45b1-9da6-113ebb444a12'
 ```
 
-2026-09-19 實測：HTTP 200、約 477KB、**Big5 編碼**、5,207 館。欄位：序號、中文館名、郵遞區號、縣市、區域、中文地址、圖書館類型。
+2026-12-30 重新實測：官方 CSV 可下載，488,775 bytes（約 477 KiB）、Big5 編碼、5,207 館，7 欄；數量與 9 月量測相同。NCL 開放資料頁列出此名錄上架日 2026-09-03；data.gov.tw 詮釋資料更新於 2026-09-22。
 
-### 2. 類型分佈（2026-09-19 實測）
+### 2. 類型分佈（2026-12-30 重新實測）
 
-以下為類型欄**完全相符**的館數：國民小學圖書館 2,644、國民中學 747、公共圖書館 610、高級中等學校 535、專門圖書館 438、大專校院 192、國家圖書館 2。「公共圖書館」另有複合值 34 館（如「專門圖書館, 公共圖書館」）；本 skill 的篩選方式（**包含比對**）= 610 + 34 = **644 館**。引用數字時說明口徑。
+以下為類型欄完全相符的館數：國民小學圖書館 2,644、國民中學 747、公共圖書館 610、高級中等學校 535、專門圖書館 438、大專校院 192、國家圖書館 2。另有複合類型「專門圖書館, 公共圖書館」34 館及「專門圖書館, 大專校院圖書館」5 館；以包含比對找公共圖書館仍是 610 + 34 = 644 館。以上合計 5,207；引用時說明口徑。
 
 ### 3. 解析範例
 
@@ -56,4 +56,4 @@ for r in pubs[:5]:
 
 ## English summary
 
-Taiwan library directory, keyless. `curl 'https://www.ncl.edu.tw/OpenDataFile/0Q112417873324994331/4cbfc49a-1127-45b1-9da6-113ebb444a12'` - BIG5-encoded CSV, 5,207 libraries (verified 2026-09-19). Columns: id, name, postal code, county, district, address, type. Type counts (exact match): elementary 2,644 / junior-high 747 / public 610 / senior-high 535 / special 438 / university 192 / national 2. Composite values exist ("專門圖書館, 公共圖書館", 34 libraries), so contains-matching for public libraries gives 644 - state which count you are quoting, and match with "contains", not equality. Directory only: no opening hours, no holdings; school libraries are not open to the public. If the download URL rots, re-fetch the link from data.gov.tw dataset 8306.
+Taiwan library directory, keyless. The NCL CSV was rechecked 2026-12-30: 488,775 bytes, Big5, 5,207 rows and seven fields. Its official exact-type counts remain elementary 2,644 / junior-high 747 / public 610 / senior-high 535 / special 438 / university 192 / national 2; composite types include 34 public+special and 5 university+special. Contains-matching public libraries gives 644. The NCL open-data listing dates this file 2026-09-03 and data.gov.tw metadata was updated 2026-09-22. Directory only: no opening hours or holdings; school libraries are not necessarily open to the public. If the download URL rots, re-fetch it from data.gov.tw dataset 8306.

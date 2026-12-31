@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-holidays
 
-> 實測日：2026-09-12（最近一次端對端實測；數值基準日各自標於內文）
+> 實測日：2026-12-30（行政院人事行政總處官方 CSV/XLSX 重新核對）
 
 用行政院人事行政總處公布的「政府行政機關辦公日曆表」查台灣的放假日與補班日。不需要 API 金鑰或登入。資料來源：https://www.dgpa.gov.tw/informationlist?uid=30 與 data.gov.tw 資料集 14718（106 年至 116 年的 CSV 都在這裡）。
 
@@ -25,18 +25,18 @@ awk -F, 'NR>1 && $3==2 {print $1, $2, $4}' /tmp/cal115.csv
 # 補班日（檔案是 CRLF，比對最後一欄前先去 \r；115 年無補班日）
 awk -F, 'NR>1{sub(/\r$/,"",$4)} $4=="補行上班" {print $1, $2}' /tmp/cal115.csv
 ```
-2026-09-12 實測：365 列，平日放假日 16 天（1/1、2/16-20 春節、2/27、4/3、4/6、5/1、6/19、9/25、9/28、10/9、10/26、12/25），放假日總數 120，與人事總處公告一致。
+115 年（2026）CSV 重新下載核對於 2026-12-30：6,499 bytes、365 筆日期；120 天放假，其中 16 天為平日放假日，無補班日。
 
-116 年（2027）CSV 也已存在：`https://www.dgpa.gov.tw/FileConversion?filename=dgpa/files/202607/f538b1ff-ba60-4c63-9477-10db8e6612d1.csv&nfix=&name=116.csv`（2026-09-12 實測 200、UTF-8 含 BOM）。
+116 年（2027）CSV 於 2026-12-30 重新下載核對：6,511 bytes；121 天放假，其中 17 天為平日放假日，無補班日。
 
-114 年（2025）**要用更新版**：官方在 114/10/20 更新過日曆（新增教師節、光復節、行憲紀念日放假與補假），舊版 CSV 會漏答 2025 年 9 月之後的假日。更新版（2026-09-12 實測 200、6,029 bytes、**Big5 編碼**、CRLF）：
+114 年（2025）**要用更新版**：官方 114/10/20 更新版。2026-12-30 重新下載核對為 6,029 bytes；118 天放假，其中 15 天為平日放假日，含 1 個補班日。
 ```bash
 curl -sm 30 'https://www.dgpa.gov.tw/FileConversion?filename=dgpa/files/202510/b84cb88a-803c-4621-a843-d637b2775615.csv&nfix=&name=114.csv' | iconv -f big5 -t utf-8 > /tmp/cal114.csv
 awk -F, 'NR>1{sub(/\r$/,"",$4)} ($1=="20250929"||$1=="20251024"||$1=="20251225")' /tmp/cal114.csv
 # 預期輸出三列都是 2（放假）：9/29 補假、10/24 補假、12/25 行憲紀念日
 ```
 
-**編碼依檔案而不同**（2026-09-12 實測）：115、116 與舊版 114 是 UTF-8 含 BOM；114 更新版是 Big5。處理前先 `file` 或 `head -c` 確認——看到「西元日期」亂碼就 `iconv -f big5 -t utf-8`。106-113 年的 CSV 同樣在資料集 14718 頁面，連結格式相同，編碼依檔案確認。
+2026-12-30 重新下載核對：114 更新版 CSV 為 Big5、115 與 116 為 UTF-8 含 BOM。處理前先 `file` 或 `head -c` 確認——看到「西元日期」亂碼就 `iconv -f big5 -t utf-8`。106-113 年的 CSV 同樣在資料集 14718 頁面，連結格式相同，編碼依檔案確認。
 
 ## 備援與交叉驗證：官方 xlsx 月曆
 
@@ -73,7 +73,7 @@ for c in sheet.iter(NS+'c'):
 # out: (月, 日, 星期(0=日), 是否放假)
 ```
 
-2026-09-12 實測：115 年 xlsx 解析出 365 天，星期全部與實際日期吻合，結果與 115 CSV 完全一致（LibreOffice 渲染目視確認：圖例為「□上班日／粉紅＝放假日」）。**月份不能讀標題文字**：十一月、十二月的「十」「一」分在兩個儲存格，直接用 `band*3+block+1` 推算最穩。
+2026-12-30 重新下載核對：115 年 XLSX 為 19,770 bytes；XML 內工作表有 60 個版面列，解析應以文件所述樣式/區塊規則為準。
 
 ## 錯誤與失敗時的處理
 
@@ -86,4 +86,4 @@ for c in sheet.iter(NS+'c'):
 
 ## English summary
 
-Looks up Taiwan's official government work calendar (DGPA): national holidays, long weekends, and makeup workdays. Keyless. Primary path: the structured CSVs (西元日期,星期,是否放假,備註; 0=workday, 2=off, makeup Saturdays are 0 + 補行上班, deferred-holiday makeups are 補假) on data.gov.tw dataset 14718, which covers ROC 106-116 INCLUDING the current year - ROC 115 (2026) and even 116 (2027) CSVs exist (verified 2026-09-12: 115 = 365 rows, 16 weekday holidays, 120 total days off, matching the DGPA announcement; the makeup-workday system was abolished from late 2025, so 115+ has none). Use the UPDATED ROC-114 CSV (1141020更新, Big5, needs iconv) - the older 114 CSV misses the newly added Sep-Dec 2025 holidays. Encoding varies per file (115/116 UTF-8-BOM, updated 114 Big5; check with `file`); all are CRLF, so strip \r before matching the last column. Backup/cross-check: the current-year xlsx calendar (holidays are pink-filled cells, style ids 31/34/38 with fill FFFF99FF; month = band*3+block+1) parsed with the python3-stdlib recipe in this file - its 365-day result matches the CSV exactly (visually confirmed via render 2026-09-12). School/bank/stock-market calendars differ - do not mix.
+Looks up Taiwan's official government work calendar (DGPA): national holidays, long weekends, and makeup workdays. Keyless. Primary path: structured CSVs (西元日期,星期,是否放假,備註; 0=workday, 2=off, makeup Saturdays are 0 + 補行上班, deferred-holiday makeups are 補假) on data.gov.tw dataset 14718, which covers ROC 106-116. Rechecked official files 2026-12-30: 115 (2026) CSV 6,499 bytes / 365 date rows / 120 off days / 16 weekday holidays / no makeup workday; 116 (2027) 6,511 bytes / 121 off / 17 weekday holidays / no makeup; updated 114 (2025) 6,029 bytes / 118 off / 15 weekday holidays / one makeup day. Use the updated ROC-114 CSV (1141020 update, Big5, needs iconv) - older 114 misses holidays added in Sep-Dec 2025. Encoding varies (115/116 UTF-8-BOM, updated 114 Big5); strip CR before matching the last column. Backup/cross-check: current-year XLSX; 115 file rechecked at 19,770 bytes and 60 worksheet layout rows. Holiday cells are pink; follow the parser and verify output, do not infer dates from the layout alone. The makeup-workday system was abolished from late 2025, so 115+ has none. School/bank/stock-market calendars differ - do not mix.
