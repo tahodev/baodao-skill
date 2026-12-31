@@ -70,7 +70,7 @@ curl -sm 30 'https://data.ntpc.gov.tw/api/datasets/EDC3AD26-8AE7-4916-A00B-BC604
 jq -s 'add' /tmp/ntpc_g0.json /tmp/ntpc_g1.json /tmp/ntpc_g2.json > /tmp/ntpc_g.json
 ```
 
-2026-09-09 實測：HTTP 200；全量 26,655 列（page 0/1 各 10,000 列、page 2 有 6,655 列），每頁約 5-7MB。**size 上限 10,000，不給 page 參數只會拿到第一頁**，務必分頁抓到空頁為止。資料量大，短時間內重複查詢請用同一份快取。
+2026-12-31 重新實測：HTTP 200；全量 26,524 列（page 0/1 各 10,000 列、page 2 有 6,524 列），共 29 個行政區。資料量可能隨資料集更新而變動；每次使用仍須抓到最後一頁。
 
 ### 2. 欄位
 
@@ -149,7 +149,7 @@ jq -r --arg d "g_d${D}_time_s" '.[] | select(.area=="西屯區" and .[$d]!="" an
 - **HTTP 404（台北）**：resource id 已更換。依上面的步驟回資料集頁重新解析下載連結；解析不到就如實告知資料集頁結構改變，請使用者到 data.taipei 手動下載。
 - **下載到 HTML 而不是 CSV/JSON**（例如錯誤頁）：視為失敗，重試 1~2 次，仍失敗就告知來源異常。
 - **BOM / 編碼（台北）**：檔案開頭有 UTF-8 BOM，解析前先去掉（上面的 `sed` 範例），否則第一欄欄名比對會失敗。
-- **新北只抓到 10,000 列**：忘了分頁。`size` 上限 10,000，全量約 2.7 萬列（2026-09-09 實測），要 `page=0,1,2…` 抓到空頁為止。
+- **新北只抓到 10,000 列**：忘了分頁。`size` 上限 10,000；2026-12-31 全量 26,524 列（page 0/1 各 10,000、page 2 有 6,524），要 `page=0,1,2…` 抓到空頁為止。
 - **查不到某個里**：確認里名寫法（「里」結尾、繁體），再用行政區擴大範圍列出可選的里，讓使用者挑；不要猜最近似的一筆直接回報。
 - **台中拿到 `{"code":401,"s_message":"NO_AUTH"}`（HTTP 200）**：打了資料集 id 的 API 路徑。改用資源 rid 的 `no-auth/resource.download` 下載路徑（見台中市章節）。
 - **台中星期對不上**：d1 是週一不是週日。台中週三（d3）、週日（d7）全面停收，這兩天查不到是正常。
@@ -158,4 +158,4 @@ jq -r --arg d "g_d${D}_time_s" '.[] | select(.area=="西屯區" and .[$d]!="" an
 
 ## English summary
 
-Looks up garbage-truck collection stops and scheduled times for Taipei City, New Taipei City, and Taichung City (no login, no API key). Taipei uses the data.taipei CSV (~550KB, `HHMM` times, strip the UTF-8 BOM; the download resource id can rotate - re-resolve from the dataset page on 404). New Taipei uses the data.ntpc.gov.tw JSON API, which paginates at 10,000 rows per page - fetch pages 0-2 for the full ~26.7k rows (verified 2026-09-09), with per-weekday `garbage<weekday>`/`recycling<weekday>` flags so "is there collection today" is answerable. Taichung uses the dataset-84004 resource download on newdatacenter.taichung.gov.tw - you MUST use the no-auth `resource.download?rid=<resource-rid>` path with the resource rid from https://data.gov.tw/dataset/84004 (calling the API with the dataset id 84004 returns HTTP 200 with a NO_AUTH error body). Verified 2026-09-12: 13.7MB JSON, 20,090 rows across all 29 districts, per-weekday `g_d<N>_*` (garbage) / `r_d<N>_*` (recycling) HH:MM fields with d1=Monday..d7=Sunday - Wednesday (d3) and Sunday (d7) are empty city-wide (no collection); address text only, no lat/lon. Taipei and New Taipei carry lat/lon for nearest-stop queries. Times are planned stops, not live GPS; holiday and typhoon-day changes follow each city's DEP announcements.
+Looks up garbage-truck collection stops and scheduled times for Taipei City, New Taipei City, and Taichung City (no login, no API key). Taipei uses the data.taipei CSV (~550KB, `HHMM` times, strip the UTF-8 BOM; the download resource id can rotate - re-resolve from the dataset page on 404). New Taipei uses the data.ntpc.gov.tw JSON API, which paginates at 10,000 rows per page - the latest full 2026-12-31 check returned 26,524 rows (page 0 and 1: 10,000 each; page 2: 6,524), with per-weekday `garbage<weekday>`/`recycling<weekday>` flags so "is there collection today" is answerable. Taichung uses the dataset-84004 resource download on newdatacenter.taichung.gov.tw - you MUST use the no-auth `resource.download?rid=<resource-rid>` path with the resource rid from https://data.gov.tw/dataset/84004 (calling the API with the dataset id 84004 returns HTTP 200 with a NO_AUTH error body). Verified 2026-09-12: 13.7MB JSON, 20,090 rows across all 29 districts, per-weekday `g_d<N>_*` (garbage) / `r_d<N>_*` (recycling) HH:MM fields with d1=Monday..d7=Sunday - Wednesday (d3) and Sunday (d7) are empty city-wide (no collection); address text only, no lat/lon. Taipei and New Taipei carry lat/lon for nearest-stop queries. Times are planned stops, not live GPS; holiday and typhoon-day changes follow each city's DEP announcements.
