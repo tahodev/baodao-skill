@@ -9,7 +9,7 @@ metadata:
 
 # taiwan-power
 
-> 實測日：2026-12-30（台電端點重新驗證；下方供需值是 19:40 台灣時間快照）
+> 實測日：2026-12-31（台電端點重新驗證；下方供需值是 115.12.31 19:10 台灣時間快照）
 
 抓台電開放資料服務的「今日系統供需狀況」JSON，回報當前用電、預估尖峰與備轉容量率燈號。不需要 API 金鑰或登入。注意：台電主站 www.taipower.com.tw 有 CDN 擋程式存取（403），**要走開放資料主機 service.taipower.com.tw**。
 
@@ -25,14 +25,14 @@ metadata:
 curl -sm 20 -A 'Mozilla/5.0' 'https://service.taipower.com.tw/data/opendata/apply/file/d006020/001.json'
 ```
 
-2026-12-30 重新實測：HTTP 200、690 bytes；`success` 為字串 `true`，`records` 有 4 個物件。
+2026-12-31 重新實測：HTTP 200；`success` 為字串 `true`，`records` 有 4 個物件。
 
 - `curr_load`（目前用電，萬瓩）、`curr_util_rate`（目前使用率 %）
 - `fore_maxi_sply_capacity`（預估最大供電）、`fore_peak_dema_load`（預估尖峰負載）、`fore_peak_resv_capacity`（預估備轉容量，萬瓩）、`fore_peak_resv_rate`（備轉容量率 %）、`fore_peak_resv_indicator`（燈號）、`fore_peak_hour_range`、`publish_time`（民國年+星期+時間）
 - `yday_*`（昨日實績同欄位）
 - `real_hr_maxi_sply_capacity`、`real_hr_peak_time`（即時最高，西元時間）
 
-實測範例（publish_time 115.12.30（三）19:40）：目前用電 2,967.8 萬瓩、使用率 85%；預估最大供電 3,834.5 萬瓩、尖峰負載 3,190.0 萬瓩、備轉容量 644.5 萬瓩/20.20%（綠燈，13:00-16:00）。昨日尖峰負載 3,085.4 萬瓩、備轉率 25.46%；即時最高供電 3,463.4 萬瓩，06:26。
+實測範例（publish_time 115.12.31（四）19:10）：目前用電 2,885.0 萬瓩、使用率 85%；預估最大供電 4,003.8 萬瓩、尖峰負載 3,048.1 萬瓩、備轉容量 955.7 萬瓩/31.35%（綠燈，13:00-14:00）。昨日尖峰負載 3,068.0 萬瓩、備轉率 17.35%；即時最高供電 3,366.2 萬瓩，17:01。
 
 ### 2. 燈號對照
 
@@ -46,7 +46,7 @@ curl -sm 20 -A 'Mozilla/5.0' 'https://service.taipower.com.tw/data/opendata/appl
 
 ### 3. 回報範式
 
-「台電今日（12/30 19:40 發布）目前用電 2,967.8 萬瓩，使用率 85%；預估尖峰 3,190.0 萬瓩、備轉容量率 20.20%，供電燈號綠燈。」
+「台電今日（12/31 19:10 發布）目前用電 2,885.0 萬瓩，使用率 85%；預估尖峰 3,048.1 萬瓩、備轉容量率 31.35%，供電燈號綠燈。」
 
 ## 錯誤與失敗時的處理
 
@@ -59,4 +59,4 @@ curl -sm 20 -A 'Mozilla/5.0' 'https://service.taipower.com.tw/data/opendata/appl
 
 ## English summary
 
-Taiwan Taipower real-time power supply/demand, keyless. Rechecked the official JSON endpoint 2026-12-30: `success` is string `true`, four records. At `publish_time` 115.12.30 19:40, load was 2,967.8 (10k kW units), utilization 85%, forecast peak demand 3,190.0, reserve 644.5 / 20.20% green; yesterday peak demand was 3,085.4. The snapshot changes through the day; use the live endpoint, not these example values, for answers.
+Taiwan Taipower real-time power supply/demand, keyless. Rechecked the official JSON endpoint 2026-12-31: HTTP 200, `success` is string `true`, four records. At `publish_time` 115.12.31 19:10, load was 2,885.0 (10k kW units), utilization 85%, forecast peak demand 3,048.1, reserve 955.7 / 31.35% green; yesterday peak demand was 3,068.0. The snapshot changes through the day; use the live endpoint, not these example values, for answers.
